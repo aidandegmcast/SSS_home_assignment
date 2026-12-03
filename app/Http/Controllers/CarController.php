@@ -2,17 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Car;
+use App\Models\Make;
 use Illuminate\Http\Request;
 
 class CarController extends Controller
 {
     public function index()
     {
-        return view('cars.index');
+        $cars = Car::all();
+        return view('cars.index', compact('cars'));
     }
 
     public function create()
     {
+
         return view('cars.create');
     }
 
@@ -23,7 +27,8 @@ class CarController extends Controller
 
     public function show($id)
     {
-        // Show a specific car
+        $car = Car::find($id);
+        return view('cars.show', compact('car'));
     }
 
     public function edit($id)
