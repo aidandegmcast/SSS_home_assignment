@@ -25,10 +25,10 @@ class CarController extends Controller
         // Validate and store the car data
     }
 
-    public function show($id)
+    public function show(Car $car)
     {
-        $car = Car::find($id);
-        return view('cars.show', compact('car'));
+        $isOwner = $car->user_id == 1;
+        return view('cars.show', compact('car', 'isOwner'));
     }
 
     public function edit($id)

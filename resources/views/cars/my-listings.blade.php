@@ -1,9 +1,38 @@
-<div>
-    <h1>MY LISTINGS</h1>
+@extends('layouts.app')
 
-    <a href="{{ route('cars.index') }}">INDEX</a>
-    <a href="{{ route('cars.create') }}">CREATE</a>
-    <a href="{{ route('cars.show', $car) }}">SHOW</a>
-    <a href="{{ route('cars.edit', $car) }}">EDIT</a>
-    <a href="{{ route('my-listings.index') }}">MY LISTINGS</a>
+@section('content')
+<div class="car-show">
+
+    <div class="page-header">
+        <h1>My listings ({{ $cars->count() }})</h1>
+        <a href="{{ route('cars.create') }}" class="btn btn-outline">+ List a car</a>
+    </div>
+
+    @if ($cars->isEmpty())
+        <div class="panel empty">
+            <p>You haven't listed any cars yet.</p>
+            <a href="{{ route('cars.create') }}" class="btn btn-outline">List your first car</a>
+        </div>
+    @else
+        <div class="car-grid">
+            @foreach ($cars as $car)
+                <div>
+                    @include('cars._card')
+
+                    <div class="owner-actions">
+                        <a href="{{ route('cars.edit', $car) }}" class="btn btn-outline">Edit</a>
+
+                        <form action="{{ route('cars.destroy', $car) }}" method="POST"
+                              onsubmit="return confirm('Delete this listing?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
 </div>
+@endsection
