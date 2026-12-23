@@ -6,6 +6,7 @@ use App\Models\Car;
 use App\Models\Make;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 class CarController extends Controller
 {
@@ -42,7 +43,7 @@ class CarController extends Controller
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
                 $path = $image->store('car_images', 'public');
-                $car->images()->create(['path' => $path]);
+                $car->carImages()->create(['path' => $path]);
             }
         }
 
@@ -65,8 +66,17 @@ class CarController extends Controller
         // Validate and update the car data
     }
 
-    public function destroy($id)
+    public function destroy(Car $car)
     {
-        // Delete a specific car
+        abort_if($car->user_id !== $this->currentUserId(), 403, 'Unauthorized action.');
+
+        foreach ($car->carImages as $image) {
+            Storage::disk('public')->delete($image->path);
+        }
+
+        $car->carImages()->delete();
+        $car->delete();
+
+        return redirect()->route('cars.index')->with('success', 'Listing deleted successfully.');
     }
 }
