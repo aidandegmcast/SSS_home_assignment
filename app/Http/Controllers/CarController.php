@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Car;
 use App\Models\Make;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CarController extends Controller
 {
@@ -16,13 +17,36 @@ class CarController extends Controller
 
     public function create()
     {
-
-        return view('cars.create');
+        $makes = Make::with('carModels')->orderBy('name')->get();
+        return view('cars.create', compact('makes'));
     }
 
     public function store(Request $request)
     {
-        // Validate and store the car data
+        $validatedData = $request->validate([
+            'make_id'      => 'required|exists:makes,id',
+            'car_model_id' => ['required', Rule::exists('car_models', 'id')->where('make_id', $request->make_id)],
+            'year' => 'required|integer|between:1950,' . (date('Y') + 1),
+            'price' => 'required|numeric|min:0',
+            'mileage' => 'required|integer|min:0',
+            'fuel_type' => 'required|in:Petrol,Diesel,Electric,Hybrid',
+            'transmission' => 'required|in:Manual,Automatic',
+            'description' => 'nullable|string|max:2000',
+            'images' => 'nullable|array|max:5',
+            'images.*' => 'image|max:2048',
+        ]);
+
+        $validatedData['user_id'] = $this->currentUserId();
+        $car = Car::create($validatedData);
+
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $image) {
+                $path = $image->store('car_images', 'public');
+                $car->images()->create(['path' => $path]);
+            }
+        }
+
+        return redirect()->route('cars.show', $car->id)->with('success', 'Car listed successfully.');
     }
 
     public function show(Car $car)

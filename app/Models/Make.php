@@ -13,6 +13,8 @@ class Make extends Model
         'name'
     ];
 
+    public $timestamps = false;
+
     public function carModels()
     {
         return $this->hasMany(CarModel::class);

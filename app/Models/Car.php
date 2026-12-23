@@ -20,6 +20,8 @@ class Car extends Model
         'description'
     ];
 
+    public $timestamps = false;
+
     public function user()
     {
         return $this->belongsTo(User::class);

@@ -14,6 +14,8 @@ class CarModel extends Model
         'make_id'
     ];
 
+    public $timestamps = false;
+
     public function make()
     {
         return $this->belongsTo(Make::class, 'make_id');
