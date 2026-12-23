@@ -16,15 +16,10 @@ class CarController extends Controller
         return view('cars.index', compact('cars'));
     }
 
-    public function create()
+    // validation rules for creating/updating a car listing
+    private function rules(Request $request)
     {
-        $makes = Make::with('carModels')->orderBy('name')->get();
-        return view('cars.create', compact('makes'));
-    }
-
-    public function store(Request $request)
-    {
-        $validatedData = $request->validate([
+        return [
             'make_id'      => 'required|exists:makes,id',
             'car_model_id' => ['required', Rule::exists('car_models', 'id')->where('make_id', $request->make_id)],
             'year' => 'required|integer|between:1950,' . (date('Y') + 1),
@@ -35,7 +30,18 @@ class CarController extends Controller
             'description' => 'nullable|string|max:2000',
             'images' => 'nullable|array|max:5',
             'images.*' => 'image|max:2048',
-        ]);
+        ];
+    }
+
+    public function create()
+    {
+        $makes = Make::with('carModels')->orderBy('name')->get();
+        return view('cars.create', compact('makes'));
+    }
+
+    public function store(Request $request)
+    {
+        $validatedData = $request->validate($this->rules($request));
 
         $validatedData['user_id'] = $this->currentUserId();
         $car = Car::create($validatedData);
@@ -56,14 +62,45 @@ class CarController extends Controller
         return view('cars.show', compact('car', 'isOwner'));
     }
 
-    public function edit($id)
+    public function edit(Car $car)
     {
-        // Edit a specific car
+        abort_if($car->user_id != $this->currentUserId(), 403);
+
+    $makes = Make::with('carModels')->orderBy('name')->get();
+
+    return view('cars.edit', compact('car', 'makes'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, Car $car)
     {
-        // Validate and update the car data
+        abort_if($car->user_id != $this->currentUserId(), 403);
+
+        $validatedData = $request->validate($this->rules($request) + [
+            'remove_images'   => 'nullable|array',
+            'remove_images.*' => 'integer',
+        ]);
+
+        $car->update($validatedData);
+
+        // remove photos
+        if ($request->filled('remove_images')) {
+            $toRemove = $car->carImages()->whereIn('id', $request->remove_images)->get();
+
+            foreach ($toRemove as $image) {
+                Storage::disk('public')->delete($image->path);
+                $image->delete();
+            }
+        }
+
+        // add photos
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $image) {
+                $path = $image->store('car_images', 'public');
+                $car->carImages()->create(['path' => $path]);
+            }
+        }
+
+        return redirect()->route('cars.show', $car)->with('success', 'Listing updated.');
     }
 
     public function destroy(Car $car)
