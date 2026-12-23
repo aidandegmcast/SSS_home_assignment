@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="page-header">
-        <h1>Cars for Sale</h1>
+        <h1>Cars for sale</h1>
 
         @auth
             <a href="{{ route('cars.create') }}" class="btn">+ List a Car</a>
@@ -17,15 +17,19 @@
         </div>
     @endif -->
 
-    <div class="car-grid">
-        @forelse ($cars as $car)
-            @include('cars._card', ['car' => $car])
-        @empty
+    @if ($cars->isEmpty())
+        <div class="panel empty">
             <p>No cars have been listed yet.</p>
-        @endforelse
-    </div>
+            <a href="{{ route('cars.create') }}" class="btn">List a car</a>
+        </div>
+    @else
+        <div class="car-grid">
+            @foreach ($cars as $car)
+                @include('cars._card', ['car' => $car])
+            @endforeach
+        </div>
+    @endif
 
-    {{-- Only shows if the controller uses ->paginate() --}}
     @if (method_exists($cars, 'links'))
         <div class="pagination">
             {{ $cars->links() }}

@@ -1,29 +1,33 @@
 @extends('layouts.app')
 
+@section('title', $car->carModel->make->name . ' ' . $car->carModel->name)
+
 @section('content')
 <div class="car-show">
 
-    <a href="{{ route('cars.index') }}" class="back-link">← Back to all cars</a>
+    <a href="{{ route('cars.index') }}" class="back-link"><span aria-hidden="true">‹</span> All cars</a>
 
     <div class="car-show-top">
 
         {{-- Left: photos --}}
         <div class="gallery">
             @if ($car->carImages->isNotEmpty())
-                <img id="main-photo" class="main-photo"
+                <img id="main-photo" class="main-photo" style="view-transition-name: car-{{ $car->id }}"
                      src="{{ asset('storage/' . $car->carImages->first()->path) }}"
                      alt="{{ $car->carModel->make->name }} {{ $car->carModel->name }}">
 
                 @if ($car->carImages->count() > 1)
                     <div class="thumbs">
                         @foreach ($car->carImages as $image)
-                            <img src="{{ asset('storage/' . $image->path) }}" alt="Thumbnail"
-                                 onclick="document.getElementById('main-photo').src = this.src">
+                            <button type="button" aria-label="Show photo {{ $loop->iteration }}"
+                                    aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
+                                <img src="{{ asset('storage/' . $image->path) }}" alt="">
+                            </button>
                         @endforeach
                     </div>
                 @endif
             @else
-                <div class="main-photo no-photo">No photos</div>
+                <div class="main-photo no-photo" style="view-transition-name: car-{{ $car->id }}">No photos</div>
             @endif
         </div>
 
@@ -57,7 +61,6 @@
                     </form>
                 </div>
             @endif
-            
         </aside>
     </div>
 
@@ -80,4 +83,23 @@
     </section>
 
 </div>
+
+<script>
+    // Gallery: fade the main photo out, swap it, fade it back in
+    const mainPhoto = document.getElementById('main-photo');
+    const thumbs = document.querySelectorAll('.thumbs button');
+    let swapTimer;
+
+    thumbs.forEach(thumb => thumb.addEventListener('click', () => {
+        thumbs.forEach(t => t.setAttribute('aria-pressed', t === thumb));
+        mainPhoto.classList.add('is-changing');
+
+        clearTimeout(swapTimer);
+        swapTimer = setTimeout(async () => {
+            mainPhoto.src = thumb.querySelector('img').src;
+            await mainPhoto.decode().catch(() => {});
+            mainPhoto.classList.remove('is-changing');
+        }, 200);
+    }));
+</script>
 @endsection

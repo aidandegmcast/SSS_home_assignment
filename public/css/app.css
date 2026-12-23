@@ -1,0 +1,475 @@
+/* ==========================================================================
+   CarMarket styles
+   1. Tokens      2. Base        3. Navbar      4. Layout
+   5. Buttons     6. Alerts      7. Car cards   8. Listing page
+   9. Panels     10. Forms      11. Page transitions
+   12. Small screens             13. Reduced motion
+   ========================================================================== */
+
+/* 1. Tokens: change a value here and it updates everywhere ---------------- */
+:root {
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --fill: #e8e8ed;
+    --fill-hover: #dededf;
+    --text: #1d1d1f;
+    --text-soft: #6e6e73;
+    --line: #d2d2d7;
+    --blue: #0071e3;
+    --blue-hover: #0077ed;
+    --blue-text: #0066cc;
+    --red: #d70015;
+
+    --radius-lg: 22px;   /* photos and panels */
+    --radius-md: 12px;   /* inputs, thumbnails, alerts */
+
+    --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --fast: 0.2s;
+    --slow: 0.6s;
+
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter",
+            "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* 2. Base ------------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font: 400 17px/1.47 var(--font);
+    letter-spacing: -0.012em;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+a { color: var(--blue-text); text-decoration: none; }
+img { display: block; max-width: 100%; }
+
+:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+}
+
+/* 3. Navbar ---------------------------------------------------------------- */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(251, 251, 253, 0.8);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.navbar-inner {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    min-height: 56px;
+}
+
+.logo {
+    color: var(--text);
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+}
+
+.nav-links, .nav-actions { display: flex; align-items: center; gap: 1.75rem; }
+.nav-links { flex: 1; }
+
+.nav-links a {
+    padding: 0.5rem 0;
+    color: var(--text-soft);
+    font-size: 0.875rem;
+    transition: color var(--fast) var(--ease);
+}
+.nav-links a.active { color: var(--text); font-weight: 500; }
+.nav-user { color: var(--text-soft); font-size: 0.875rem; }
+
+/* 4. Layout ---------------------------------------------------------------- */
+.container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+main { flex: 1; padding: 56px 0 80px; }
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+.page-header h1 {
+    margin: 0;
+    font-size: clamp(2.125rem, 5vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+}
+.page-header .count { color: var(--text-soft); font-weight: 400; }
+
+footer {
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+    color: var(--text-soft);
+    font-size: 0.8rem;
+}
+
+/* 5. Buttons --------------------------------------------------------------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem 1.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #fff;
+    font: 500 0.95rem/1.3 var(--font);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--fast) var(--ease),
+                color var(--fast) var(--ease),
+                transform var(--fast) var(--ease);
+}
+.btn:active { transform: scale(0.96); }
+
+.btn-outline { background: var(--fill); color: var(--text); }      /* secondary */
+.btn-danger  { background: rgba(215, 0, 21, 0.08); color: var(--red); }
+.btn-small   { padding: 0.4rem 0.95rem; font-size: 0.8125rem; }
+
+/* 6. Alerts ---------------------------------------------------------------- */
+.alert {
+    margin-bottom: 2rem;
+    padding: 0.9rem 1.15rem;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+    animation: drop-in 0.5s var(--ease-out) both;
+}
+.alert-success { background: #e3f5e8; color: #14532d; }
+.alert-error   { background: #fdeaec; color: #8a0010; }
+
+@keyframes drop-in {
+    from { opacity: 0; transform: translateY(-12px); }
+}
+
+/* 7. Car cards ------------------------------------------------------------- */
+.car-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 40px 24px;
+}
+
+.car-card { display: block; color: inherit; border-radius: var(--radius-lg); }
+
+.card-photo {
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+    background: var(--fill);
+}
+.card-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--slow) var(--ease-out);
+}
+
+.no-photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-soft);
+    font-size: 0.95rem;
+}
+
+.card-body { padding: 1rem 0.25rem 0; }
+.card-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+}
+.card-title h3 {
+    margin: 0;
+    font-size: 1.1875rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    transition: color var(--fast) var(--ease);
+}
+
+.price {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.card-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9rem;
+    margin: 0.3rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-soft);
+    font-size: 0.875rem;
+}
+
+.owner-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.owner-actions form { margin: 0; }
+
+/* 8. Listing page ---------------------------------------------------------- */
+.back-link {
+    display: inline-block;
+    margin-bottom: 1.25rem;
+    font-size: 0.95rem;
+}
+.back-link span {
+    display: inline-block;
+    margin-right: 0.15rem;
+    transition: transform var(--fast) var(--ease);
+}
+
+.car-show-top {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.main-photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+    background: var(--fill);
+    object-fit: cover;
+    transition: opacity var(--fast) var(--ease);
+}
+.main-photo.is-changing { opacity: 0; }
+
+.thumbs {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding: 6px;          /* leaves room for the selected ring */
+    overflow-x: auto;
+}
+.thumbs button {
+    flex: none;
+    width: 92px;
+    height: 69px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--fill);
+    cursor: pointer;
+    transition: box-shadow var(--fast) var(--ease);
+}
+.thumbs img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity var(--fast) var(--ease);
+}
+.thumbs button:not([aria-pressed="true"]) img { opacity: 0.65; }
+.thumbs button[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--blue);
+}
+
+.info-panel {
+    position: sticky;
+    top: 80px;
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+}
+.info-panel .make { margin: 0; color: var(--text-soft); }
+.info-panel h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+.show-price {
+    margin: 0.6rem 0 1.5rem;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.75rem; }
+.chips span {
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    background: var(--bg);
+    font-size: 0.875rem;
+}
+
+.seller {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.95rem;
+}
+.seller .label { color: var(--text-soft); }
+.info-panel .owner-actions { margin-top: 1.5rem; }
+
+/* 9. Panels ---------------------------------------------------------------- */
+.panel {
+    margin-top: 24px;
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+}
+.panel h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.022em;
+}
+
+.specs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 2rem;
+    margin: 0;
+}
+.specs div { padding: 0.9rem 0; border-top: 1px solid var(--line); }
+.specs dt { color: var(--text-soft); font-size: 0.875rem; }
+.specs dd { margin: 0.1rem 0 0; font-weight: 500; }
+
+.description { max-width: 68ch; margin: 0; line-height: 1.6; white-space: pre-line; }
+
+.empty { margin-top: 0; padding: 5rem 2rem; text-align: center; }
+.empty p { margin: 0 0 1.5rem; color: var(--text-soft); font-size: 1.1875rem; }
+
+/* 10. Forms: ready for create.blade.php and edit.blade.php ----------------- */
+.form-panel { max-width: 720px; margin: 0 auto; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.25rem; }
+.form-group { margin-bottom: 1.35rem; }
+.form-group label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.95rem;
+    border: 1px solid #86868b;
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    color: var(--text);
+    font: inherit;
+    transition: border-color var(--fast) var(--ease),
+                box-shadow var(--fast) var(--ease);
+}
+.form-group textarea { min-height: 140px; resize: vertical; }
+.form-group select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236e6e73' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.2);
+}
+.form-group input[type="file"] { padding: 0.45rem; }
+.form-group input::file-selector-button {
+    margin-right: 0.9rem;
+    padding: 0.45rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font: 500 0.875rem var(--font);
+    cursor: pointer;
+}
+.form-group.has-error input,
+.form-group.has-error select,
+.form-group.has-error textarea { border-color: var(--red); }
+
+.error-text { margin: 0.4rem 0 0; color: var(--red); font-size: 0.8125rem; }
+.form-actions { display: flex; gap: 0.75rem; margin-top: 2rem; }
+
+/* Hover effects: only on devices that really have a pointer */
+@media (hover: hover) {
+    .nav-links a:hover { color: var(--text); }
+    .btn:hover { background: var(--blue-hover); }
+    .btn-outline:hover { background: var(--fill-hover); }
+    .btn-danger:hover { background: var(--red); color: #fff; }
+
+    .car-card:hover .card-photo img { transform: scale(1.04); }
+    .car-card:hover h3 { color: var(--blue-text); }
+
+    .thumbs button:hover img { opacity: 1; }
+    .back-link:hover span { transform: translateX(-3px); }
+}
+
+/* 11. Page transitions ------------------------------------------------------
+   Each car photo has a matching view-transition-name on the card and on the
+   listing page, so the browser grows one into the other when you click.
+   Browsers without support simply load the page normally. */
+@view-transition { navigation: auto; }
+
+.navbar { view-transition-name: navbar; }
+
+::view-transition-group(*) {
+    animation-duration: 0.45s;
+    animation-timing-function: var(--ease-out);
+}
+::view-transition-group(navbar) { z-index: 100; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.25s; }
+
+/* 12. Small screens -------------------------------------------------------- */
+@media (max-width: 860px) {
+    .car-show-top { grid-template-columns: minmax(0, 1fr); }
+    .info-panel { position: static; }
+}
+
+@media (max-width: 640px) {
+    .container { padding: 0 18px; }
+    main { padding: 32px 0 56px; }
+
+    .navbar-inner { flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding-top: 10px; }
+    .nav-links { order: 3; flex: 0 0 100%; gap: 1.5rem; }
+    .nav-user { display: none; }
+
+    .page-header { margin-bottom: 1.75rem; }
+    .car-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .panel, .info-panel { padding: 1.5rem; }
+    .specs { grid-template-columns: 1fr 1fr; }
+    .form-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 13. Reduced motion ------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .btn:active, .car-card:hover .card-photo img, .back-link:hover span { transform: none; }
+    @view-transition { navigation: none; }
+}
