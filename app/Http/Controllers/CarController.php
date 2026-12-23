@@ -10,7 +10,7 @@ class CarController extends Controller
 {
     public function index()
     {
-        $cars = Car::all();
+        $cars = Car::where('user_id', '!=', $this->currentUserId())->get();
         return view('cars.index', compact('cars'));
     }
 
