@@ -10,10 +10,44 @@ use Illuminate\Support\Facades\Storage;
 
 class CarController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $cars = Car::where('user_id', '!=', $this->currentUserId())->get();
-        return view('cars.index', compact('cars'));
+        $query = Car::where('user_id', '!=', $this->currentUserId());
+        
+        $query->when($request->fuel, function ($q, $fuel) {
+            $q->where('fuel_type', $fuel);
+        });
+
+        $query->when($request->transmission, function ($q, $transmission) {
+            $q->where('transmission', $transmission);
+        });
+
+        $query->when($request->max_price, function ($q, $maxPrice) {
+            $q->where('price', '<=', $maxPrice);
+        });
+
+        $query->when($request->make, function ($q, $make) {
+            $q->whereHas('carModel', function ($q2) use ($make) {
+                $q2->where('make_id', $make);
+            });
+        });
+        $makes = Make::orderBy('name')->get();
+
+        $sorts = [
+            'newest'      => ['id', 'desc'],
+            'price_asc'   => ['price', 'asc'],
+            'price_desc'  => ['price', 'desc'],
+            'year_desc'   => ['year', 'desc'],
+            'mileage_asc' => ['mileage', 'asc'],
+        ];
+
+        [$column, $direction] = $sorts[$request->sort] ?? $sorts['newest'];
+        $query->orderBy($column, $direction);
+
+        $cars  = $query->get();
+        $makes = Make::orderBy('name')->get();
+
+        return view('cars.index', compact('cars', 'makes'));
     }
 
     // validation rules for creating/updating a car listing
