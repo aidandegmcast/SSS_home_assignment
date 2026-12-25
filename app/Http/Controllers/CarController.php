@@ -90,8 +90,12 @@ class CarController extends Controller
         return redirect()->route('cars.show', $car->id)->with('success', 'Car listed successfully.');
     }
 
-    public function show(Car $car)
+    public function show(Car $car, ?string $slug = null)
     {
+        if ($slug !== $car->getSlug()) {
+            return redirect()->route('cars.show', [$car, $car->getSlug()], 301);
+        }
+
         $isOwner = $car->user_id == 1;
         return view('cars.show', compact('car', 'isOwner'));
     }

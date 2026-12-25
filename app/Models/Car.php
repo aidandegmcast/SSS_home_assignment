@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+use App\Models\User;
 
 class Car extends Model
 {
@@ -35,5 +37,10 @@ class Car extends Model
     public function carImages()
     {
         return $this->hasMany(CarImage::class);
+    }
+
+    public function getSlug(): string
+    {
+        return Str::slug($this->carModel->make->name . ' ' . $this->carModel->name . ' ' . $this->year . ' ' . User::find($this->user_id)->name);
     }
 }
