@@ -16,7 +16,7 @@
     {{-- Make --}}
     <div class="col-md-6">
         <label for="make_id" class="form-label">Make</label>
-        <select name="make_id" id="make_id" class="form-select @error('make_id') is-invalid @enderror">
+        <select name="make_id" id="make_id" class="form-select @error('make_id') is-invalid @enderror" required>
             <option value="">Choose a make…</option>
             @foreach ($makes as $make)
                 <option value="{{ $make->id }}" @selected($selectedMake == $make->id)>{{ $make->name }}</option>
@@ -25,10 +25,10 @@
         @error('make_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
-    {{-- Model (filled by the script, based on the chosen make) --}}
+    {{-- Model --}}
     <div class="col-md-6">
         <label for="car_model_id" class="form-label">Model</label>
-        <select name="car_model_id" id="car_model_id" class="form-select @error('car_model_id') is-invalid @enderror">
+        <select name="car_model_id" id="car_model_id" class="form-select @error('car_model_id') is-invalid @enderror" required>
             <option value="">Choose a make first</option>
         </select>
         @error('car_model_id') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
@@ -37,7 +37,7 @@
     {{-- Year --}}
     <div class="col-md-6">
         <label for="year" class="form-label">Year</label>
-        <select name="year" id="year" class="form-select @error('year') is-invalid @enderror">
+        <select name="year" id="year" class="form-select @error('year') is-invalid @enderror" required>
             <option value="">Choose a year…</option>
             @for ($y = date('Y'); $y >= 1980; $y--)
                 <option value="{{ $y }}" @selected(old('year', $car->year ?? '') == $y)>{{ $y }}</option>
@@ -50,7 +50,7 @@
     <div class="col-md-6">
         <label for="mileage" class="form-label">Mileage</label>
         <div class="input-group has-validation">
-            <input type="number" name="mileage" id="mileage" min="0" step="1"
+            <input type="number" name="mileage" id="mileage" min="0" max="2000000" step="1" required
                    value="{{ old('mileage', $car->mileage ?? '') }}"
                    class="form-control @error('mileage') is-invalid @enderror">
             <span class="input-group-text">km</span>
@@ -61,7 +61,7 @@
     {{-- Fuel --}}
     <div class="col-md-6">
         <label for="fuel_type" class="form-label">Fuel</label>
-        <select name="fuel_type" id="fuel_type" class="form-select @error('fuel_type') is-invalid @enderror">
+        <select name="fuel_type" id="fuel_type" class="form-select @error('fuel_type') is-invalid @enderror" required>
             <option value="">Choose…</option>
             @foreach ($fuelTypes as $fuel)
                 <option value="{{ $fuel }}" @selected(old('fuel_type', $car->fuel_type ?? '') == $fuel)>{{ $fuel }}</option>
@@ -73,7 +73,7 @@
     {{-- Transmission --}}
     <div class="col-md-6">
         <label for="transmission" class="form-label">Transmission</label>
-        <select name="transmission" id="transmission" class="form-select @error('transmission') is-invalid @enderror">
+        <select name="transmission" id="transmission" class="form-select @error('transmission') is-invalid @enderror" required>
             <option value="">Choose…</option>
             @foreach ($transmissions as $t)
                 <option value="{{ $t }}" @selected(old('transmission', $car->transmission ?? '') == $t)>{{ $t }}</option>
@@ -87,7 +87,7 @@
         <label for="price" class="form-label">Price</label>
         <div class="input-group has-validation">
             <span class="input-group-text">€</span>
-            <input type="number" name="price" id="price" min="0" step="1"
+            <input type="number" name="price" id="price" min="0" max="10000000" step="1" required
                    value="{{ old('price', $car->price ?? '') }}"
                    class="form-control @error('price') is-invalid @enderror">
             @error('price') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -97,7 +97,7 @@
     {{-- Description --}}
     <div class="col-12">
         <label for="description" class="form-label">Description</label>
-        <textarea name="description" id="description" rows="5"
+        <textarea name="description" id="description" rows="5" maxlength="2000"
                   class="form-control @error('description') is-invalid @enderror">{{ old('description', $car->description ?? '') }}</textarea>
         @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
@@ -142,4 +142,18 @@
 
         fillModels();             // run once on page load (keeps old() values after a validation error)
     })();
+
+    document.getElementById('images').addEventListener('change', function () {
+        const files = Array.from(this.files);
+        let message = '';
+
+        if (files.length > 5) {
+            message = 'You can upload up to 5 photos.';
+        } else if (files.some(file => file.size > 2 * 1024 * 1024)) {
+            message = 'Each photo must be 2 MB or smaller.';
+        }
+
+        this.setCustomValidity(message);
+        this.reportValidity();   
+    });
 </script>
