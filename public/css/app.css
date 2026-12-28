@@ -87,3 +87,6 @@ h1, h2, h3, .h4, .h5 { font-weight: 600; letter-spacing: -0.025em; }
     .btn, .car-card, .car-photo img { transition: none; }
     .btn:active, .car-card:hover .car-photo img { transform: none; }
 }
+
+.filter-chevron { display: inline-block; transition: transform 0.2s; }
+[aria-expanded="true"] .filter-chevron { transform: rotate(180deg); }

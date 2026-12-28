@@ -16,6 +16,16 @@ class CarModel extends Model
 
     public $timestamps = false;
 
+    public const TYPES = [
+        'city_car' => 'City car',
+        'hatchback' => 'Hatchback',
+        'saloon' => 'Saloon',
+        'suv' => 'SUV',
+        'sports' => 'Sports',
+        'pickup' => 'Pickup',
+        'van' => 'Van',
+    ];
+
     public function make()
     {
         return $this->belongsTo(Make::class, 'make_id');
