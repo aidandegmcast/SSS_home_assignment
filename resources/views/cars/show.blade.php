@@ -46,13 +46,21 @@
         <div class="col-lg-4">
             <div class="card">
                 <div class="card-body p-4">
-                    <p class="text-secondary mb-0">{{ $car->carModel->make->name }}</p>
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <p class="text-secondary mb-0">{{ $car->carModel->make->name }}</p>
+                        @include('cars._price-badge', ['rating' => $rating])
+                    </div>
                     <h1 class="mb-1">{{ $car->carModel->name }}</h1>
                     <p class="fs-4 mb-4">€{{ number_format($car->price) }}</p>
 
                     <div class="d-flex justify-content-between border-top pt-3">
                         <span class="text-secondary">Seller</span>
-                        <span>{{ $car->user->name }}</span>
+                        <span class="text-end">
+                            {{ $car->user->name }}
+                            @if ($car->user->phone)
+                                <a href="tel:{{ str_replace(' ', '', $car->user->phone) }}" class="text-decoration-none">{{ $car->user->phone }}</a>
+                            @endif
+                        </span>
                     </div>
 
                     @if ($isOwner)
