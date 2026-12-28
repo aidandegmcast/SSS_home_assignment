@@ -3,79 +3,30 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class UsersTableSeeder extends Seeder
 {
-
-    /**
-     * Auto generated seed file
-     *
-     * @return void
-     */
-    public function run()
+    public function run(): void
     {
-        
+        DB::table('users')->delete();
 
-        \DB::table('users')->delete();
-        
-        \DB::table('users')->insert(array (
-            0 => 
-            array (
-                'id' => 1,
-                'name' => 'Aidan Borg',
-                'email' => 'aidan@example.com',
-                'email_verified_at' => NULL,
-                'password' => 'userpass',
-                'remember_token' => NULL,
-                'created_at' => NULL,
-                'updated_at' => NULL,
-            ),
-            1 => 
-            array (
-                'id' => 2,
-                'name' => 'Maria Camilleri',
-                'email' => 'maria@example.com',
-                'email_verified_at' => NULL,
-                'password' => 'userpass',
-                'remember_token' => NULL,
-                'created_at' => NULL,
-                'updated_at' => NULL,
-            ),
-            2 => 
-            array (
-                'id' => 3,
-                'name' => 'Luke Vella',
-                'email' => 'luke@example.com',
-                'email_verified_at' => NULL,
-                'password' => 'userpass',
-                'remember_token' => NULL,
-                'created_at' => NULL,
-                'updated_at' => NULL,
-            ),
-            3 => 
-            array (
-                'id' => 4,
-                'name' => 'Sarah Farrugia',
-                'email' => 'sarah@example.com',
-                'email_verified_at' => NULL,
-                'password' => 'userpass',
-                'remember_token' => NULL,
-                'created_at' => NULL,
-                'updated_at' => NULL,
-            ),
-            4 => 
-            array (
-                'id' => 5,
-                'name' => 'Daniel Grech',
-                'email' => 'daniel@example.com',
-                'email_verified_at' => NULL,
-                'password' => 'userpass',
-                'remember_token' => NULL,
-                'created_at' => NULL,
-                'updated_at' => NULL,
-            ),
-        ));
-        
-        
+        $users = [
+            ['id' => 1, 'name' => 'Aidan Degiorgio',      'email' => 'aidan@example.com',  'phone' => '+356 7912 4587'],
+            ['id' => 2, 'name' => 'Yanik Galea', 'email' => 'yanik@example.com',  'phone' => '+356 9945 2210'],
+            ['id' => 3, 'name' => 'Clyde Bongailas',      'email' => 'clyde@example.com',   'phone' => '+356 7781 3065'],
+            ['id' => 4, 'name' => 'Dion Abela',  'email' => 'dion@example.com',  'phone' => '+356 9921 7748'],
+            ['id' => 5, 'name' => 'Ellezia Cardona',    'email' => 'ellezia@example.com', 'phone' => '+356 7934 6612'],
+        ];
+
+        foreach ($users as $user) {
+            DB::table('users')->insert($user + [
+                'email_verified_at' => null,
+                'password'          => 'userpass',
+                'remember_token'    => null,
+                'created_at'        => null,
+                'updated_at'        => null,
+            ]);
+        }
     }
 }
