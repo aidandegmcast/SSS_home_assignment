@@ -32,7 +32,12 @@ class CarController extends Controller
                 $q2->where('make_id', $make);
             });
         });
-        $makes = Make::orderBy('name')->get();
+
+        $query->when($request->type, function ($q, $type) {
+            $q->whereHas('carModel', function ($q2) use ($type) {
+                $q2->where('type', $type);
+            });
+        });
 
         $sorts = [
             'newest'      => ['id', 'desc'],
