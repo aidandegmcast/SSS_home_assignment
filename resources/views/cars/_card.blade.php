@@ -1,4 +1,8 @@
 <div class="card car-card">
+    <div class="position-absolute top-0 end-0 m-2 z-2 pe-none">
+        @include('cars._price-badge', ['rating' => $ratings[$car->id] ?? null])
+    </div>
+
     <div class="car-photo ratio ratio-4x3" style="view-transition-name: car-{{ $car->id }}">
         @if ($car->carImages->isNotEmpty())
             <img src="{{ asset('storage/' . $car->carImages->first()->path) }}"

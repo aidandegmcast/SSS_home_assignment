@@ -7,10 +7,11 @@ use App\Models\Make;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
+use App\Services\PriceRating;
 
 class CarController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, PriceRating $priceRating)
     {
         $query = Car::where('user_id', '!=', $this->currentUserId());
         
@@ -44,10 +45,13 @@ class CarController extends Controller
         [$column, $direction] = $sorts[$request->sort] ?? $sorts['newest'];
         $query->orderBy($column, $direction);
 
-        $cars  = $query->get();
+        $cars  = $query->with('carModel.make', 'carImages')->get();
+        $allCars = Car::with('carModel')->get();
+        $ratings = $priceRating->rateAll($cars, $allCars);
+
         $makes = Make::orderBy('name')->get();
 
-        return view('cars.index', compact('cars', 'makes'));
+        return view('cars.index', compact('cars', 'makes', 'ratings'));
     }
 
     // validation rules for creating/updating a car listing
@@ -90,14 +94,16 @@ class CarController extends Controller
         return redirect()->route('cars.show', $car->id)->with('success', 'Car listed successfully.');
     }
 
-    public function show(Car $car, ?string $slug = null)
+    public function show(PriceRating $priceRating, Car $car, ?string $slug = null)
     {
         if ($slug !== $car->getSlug()) {
             return redirect()->route('cars.show', [$car, $car->getSlug()], 301);
         }
 
-        $isOwner = $car->user_id == 1;
-        return view('cars.show', compact('car', 'isOwner'));
+        $isOwner = $car->user_id == $this->currentUserId();
+        $rating = $priceRating->rate($car, Car::with('carModel')->get());
+
+        return view('cars.show', compact('car', 'isOwner', 'rating'));
     }
 
     public function edit(Car $car)

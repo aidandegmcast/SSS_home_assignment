@@ -64,7 +64,7 @@ class PriceRating
         }
 
         if ($difference >= -self::THRESHOLD) {
-            require 'high';
+            return 'high';
         }
 
         return 'fair';
